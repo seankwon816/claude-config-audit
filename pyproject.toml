@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "claude-config-audit"
+version = "0.1.0"
+description = "Zero-dependency local static auditor for Claude Code, Codex, and MCP configuration files."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Sean Kwon" }]
+keywords = [
+  "claude-code",
+  "codex",
+  "mcp",
+  "agents-md",
+  "static-analysis",
+  "linter",
+  "secret-scanning",
+  "security",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/seankwon816/claude-config-audit"
+Repository = "https://github.com/seankwon816/claude-config-audit"
+Issues = "https://github.com/seankwon816/claude-config-audit/issues"
+Documentation = "https://github.com/seankwon816/ai-coding-agent-tips"
+
+[project.scripts]
+claude-config-audit = "claude_config_audit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claude_config_audit"]

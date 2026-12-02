@@ -1,0 +1,32 @@
+{
+  "name": "claude-config-audit",
+  "version": "0.1.0",
+  "description": "Zero-dependency static auditor for Claude Code, Codex, and MCP config files (runs locally via Python 3).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seankwon816/claude-config-audit.git",
+    "directory": "npm"
+  },
+  "homepage": "https://github.com/seankwon816/claude-config-audit",
+  "bin": {
+    "claude-config-audit": "./bin/cli.js"
+  },
+  "files": [
+    "bin/cli.js",
+    "py/cli.py",
+    "README.md"
+  ],
+  "keywords": [
+    "claude-code",
+    "codex",
+    "mcp",
+    "agents-md",
+    "linter",
+    "static-analysis",
+    "secret-scanning"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

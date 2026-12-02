@@ -1,0 +1,6 @@
+- id: claude-config-audit
+  name: Audit AI coding agent config files
+  entry: claude-config-audit .
+  language: python
+  pass_filenames: false
+  always_run: true
