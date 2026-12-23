@@ -1,16 +1,80 @@
 name: Publish to PyPI
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        description: "Exact semver to publish (must match pyproject.toml, npm/package.json, and CLI __version__)"
+        required: true
+        type: string
+      dry_run:
+        description: "Build and verify distributions without uploading to PyPI"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
 
 jobs:
-  pypi:
+  verify:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: astral-sh/setup-uv@v4
-      - run: uv build
+      - name: Run full test suite
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify version parity across all manifests and CLI
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, tomllib
+
+          expected = os.environ["EXPECTED_VERSION"].strip()
+          py_ver = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          npm_ver = json.loads(pathlib.Path("npm/package.json").read_text())["version"]
+          src_m = re.search(r'^__version__\s*=\s*"([^"]+)"', pathlib.Path("src/claude_config_audit/cli.py").read_text(), re.M)
+          npm_m = re.search(r'^__version__\s*=\s*"([^"]+)"', pathlib.Path("npm/py/cli.py").read_text(), re.M)
+          assert src_m and npm_m, "Could not parse __version__"
+          versions = {
+              "expected_version": expected,
+              "pyproject.toml": py_ver,
+              "npm/package.json": npm_ver,
+              "src/claude_config_audit/cli.py": src_m.group(1),
+              "npm/py/cli.py": npm_m.group(1),
+          }
+          if len(set(versions.values())) != 1:
+              raise SystemExit(f"Version mismatch: {versions}")
+          print(f"OK: all versions match {expected}")
+          PY
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Verify built distribution versions
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+        run: |
+          ls -la dist/
+          ls dist/*-"${EXPECTED_VERSION}"* >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    needs: verify
+    if: ${{ inputs.dry_run == false }}
+    runs-on: ubuntu-latest
+    environment: pypi-release
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
