@@ -30,7 +30,7 @@ claude-config-audit .
 claude-config-audit . --json
 ```
 
-(PyPI `uvx claude-config-audit .` and npm `npx claude-config-audit .` releases are wired in `.github/workflows/`.)
+(PyPI `uvx claude-config-audit .` and npm `npx claude-config-audit .` publishing is gated behind manual `workflow_dispatch` runs and separate release environments in `.github/workflows/`.)
 
 Exit code is `0` on `PASS` and `1` when one or more findings are detected.
 
