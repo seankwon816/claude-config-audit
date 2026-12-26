@@ -25,6 +25,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v4
+      - name: Verify single-source upstream engine sync and hashes
+        run: python3 scripts/sync_upstream.py --check
       - name: Run full test suite
         run: python3 -m unittest discover -s tests -v
       - name: Verify version parity across all manifests and CLI

@@ -5,7 +5,7 @@ const { spawnSync } = require("child_process");
 const path = require("path");
 
 const pyScript = path.join(__dirname, "..", "py", "cli.py");
-const args = [pyScript, ...process.argv.slice(2)];
+const args = ["-IS", pyScript, ...process.argv.slice(2)];
 const candidates = process.platform === "win32" ? ["python", "python3"] : ["python3", "python"];
 
 for (const bin of candidates) {
@@ -13,8 +13,8 @@ for (const bin of candidates) {
   if (res.error && res.error.code === "ENOENT") {
     continue;
   }
-  process.exit(res.status === null ? 1 : res.status);
+  process.exit(res.status === null ? 2 : res.status);
 }
 
 console.error("claude-config-audit requires Python 3.10+ on PATH.");
-process.exit(1);
+process.exit(2);

@@ -1,7 +1,7 @@
 {
   "name": "claude-config-audit",
-  "version": "0.1.0",
-  "description": "Zero-dependency static auditor for Claude Code, Codex, and MCP config files (runs locally via Python 3).",
+  "version": "0.2.0",
+  "description": "Zero-dependency static auditor for Claude Code, Cursor, Codex, and MCP config files (runs locally via Python 3).",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,10 +15,13 @@
   "files": [
     "bin/cli.js",
     "py/cli.py",
+    "py/_upstream_audit.py",
+    "py/UPSTREAM_SOURCE.json",
     "README.md"
   ],
   "keywords": [
     "claude-code",
+    "cursor",
     "codex",
     "mcp",
     "agents-md",

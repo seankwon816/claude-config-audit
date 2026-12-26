@@ -1,92 +1,37 @@
 # claude-config-audit
 
-A zero-dependency, read-only static auditor that catches silent misconfigurations, secret leaks, and broken guardrails in Claude Code, Codex, and MCP config files.
+A zero-dependency, read-only static auditor that catches silent misconfigurations, secret leaks, and broken guardrails in Claude Code, Cursor, Codex, and MCP config files.
 
-![claude-config-audit terminal preview](assets/terminal-preview.svg)
+## Single source of truth
 
-## Why this exists
+`claude-config-audit` bundles the canonical auditor from [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips) (`scripts/audit_agent_configs.py`, commit `2f7bc54b3d606631be2cf983e351436c47db68f3`, SHA-256 `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67`) verbatim at build time.
 
-AI coding agent config files fail quietly:
-- A `PreToolUse` hook that exits with `1` instead of `2` logs an error and lets the command run anyway.
-- `.claude/settings.local.json` can store plaintext keys while `.claude/` is missing from `.gitignore` or `.dockerignore`.
-- `CLAUDE.local.md` can silently shadow a shared `AGENTS.md`, and `sandbox.filesystem.denyRead` rules can be bypassed by built-in `Read` unless mirrored into `permissions.deny`.
-- `enableAllProjectMcpServers: true`, wildcard `permissions.allow`, and unpinned `npx` entries in `.mcp.json` remove approval boundaries without warning.
+It runs locally via Python 3.10+ using only the standard library, makes zero network calls at runtime, and never modifies your files.
 
-`claude-config-audit` uses only the Python 3 standard library. It makes zero network calls and never modifies your files.
-
-## Quick start
-
-Run immediately without installing via `uvx`:
+## Usage
 
 ```bash
-uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit .
-```
-
-Or install locally with `pip`:
-
-```bash
-pip install git+https://github.com/seankwon816/claude-config-audit
 claude-config-audit .
 claude-config-audit . --json
+claude-config-audit --version
 ```
 
-(PyPI `uvx claude-config-audit .` and npm `npx claude-config-audit .` releases are wired in `.github/workflows/`.)
+## Statuses and exit codes
 
-Exit code is `0` on `PASS` and `1` when one or more findings are detected.
+| Exit code | Status | Meaning |
+| --- | --- | --- |
+| `0` | `PASS` | Supported agent config files were checked, with 0 findings and 0 read/parse errors. |
+| `0` | `NO_TARGETS` | 0 supported agent config target files were found in the scanned directory. |
+| `1` | `FAIL` | One or more findings were detected, with 0 read/parse errors. |
+| `2` | `ERROR` | Missing or non-directory path, unreadable file, invalid UTF-8, malformed JSON, or non-object JSON config. Raw secrets are redacted. |
 
-## Run automatically in CI, pre-commit, or Claude Code
+For required CI checks, use `--json` and require `status == "PASS"` and `target_count > 0`.
 
-### 1. GitHub Actions CI
+## Changes since `v0.1.0`
 
-```yaml
-name: Agent Config Audit
-on: [push, pull_request]
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
-      - run: uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit .
-```
+`v0.1.0` shipped 24 static rules with exit codes `0` and `1` only. `0.2.0` syncs the 25-rule single-source engine from `seankwon816/ai-coding-agent-tips@2f7bc54`, adding `CURSOR_HOOK_FAIL_OPEN` (`.cursor/hooks.json`), `.cursor/mcp.json` checks, `NO_TARGETS` status, `ERROR` / exit code `2` on unreadable or malformed configs with secret redaction, static observation clarity, and `@latest` / wrapped `npx` detection.
 
-### 2. pre-commit (`.pre-commit-config.yaml`)
-
-```yaml
-repos:
-  - repo: https://github.com/seankwon816/claude-config-audit
-    rev: v0.1.0
-    hooks:
-      - id: claude-config-audit
-```
-
-### 3. Claude Code `SessionStart` hook (`.claude/settings.json`)
-
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit ."
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-## What the 24 built-in rules check
-
-- **Secret and ignore leaks**: plaintext keys in `.claude/settings*.json` or `.mcp.json`, missing `.claude/` in `.gitignore` and `.dockerignore`, unblocked `.env` reads via built-in `Read`.
-- **Broken guardrails and hooks**: `PreToolUse` / `Stop` hooks exiting `1` instead of `2`, `bypassPermissions` defaults, blanket wildcard `permissions.allow`, unmirrored `sandbox.filesystem.denyRead`, and `allowUnsandboxedCommands` / `excludedCommands` escape hatches.
-- **MCP supply-chain hazards**: `enableAllProjectMcpServers: true`, unpinned `npx` servers in `.mcp.json`, wildcard `Skill(mcp__*)` allows, and unblocked `ReadMcpResourceTool`.
-- **Context, cache, and billing traps**: `CLAUDE.local.md` shadowing `AGENTS.md`, `ANTHROPIC_API_KEY` overriding subscription logins inside `.claude/settings*.json`, invalid `promptCacheTtl` / `subagentPromptCacheTtl`, `DISABLE_PROMPT_CACHING*` flags, and out-of-range `autoCompactWindow` values.
-
-Full source notes and primary-doc citations for each rule live in [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips).
+Full rule notes, source provenance, and primary-doc citations live in [seankwon816/claude-config-audit](https://github.com/seankwon816/claude-config-audit) and [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips).
 
 ## License
 
