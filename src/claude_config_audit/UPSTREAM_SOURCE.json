@@ -1,0 +1,8 @@
+{
+  "byte_size": 51081,
+  "rule_count": 25,
+  "sha256": "4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67",
+  "source_commit": "2f7bc54b3d606631be2cf983e351436c47db68f3",
+  "source_path": "scripts/audit_agent_configs.py",
+  "source_repo": "seankwon816/ai-coding-agent-tips"
+}

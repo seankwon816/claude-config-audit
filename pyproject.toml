@@ -4,14 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "claude-config-audit"
-version = "0.1.0"
-description = "Zero-dependency local static auditor for Claude Code, Codex, and MCP configuration files."
+version = "0.2.0"
+description = "Zero-dependency local static auditor for Claude Code, Cursor, Codex, and MCP configuration files."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Sean Kwon" }]
 keywords = [
   "claude-code",
+  "cursor",
   "codex",
   "mcp",
   "agents-md",
@@ -29,6 +30,7 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Security",
   "Topic :: Software Development :: Quality Assurance",
 ]
