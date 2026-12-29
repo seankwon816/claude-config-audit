@@ -119,4 +119,4 @@ Full source notes, rule explanations, and primary-doc citations live in [seankwo
 
 ## License
 
-MIT. Built by the maker of [ForAgent](https://foragent.io).
+MIT.

@@ -5,18 +5,27 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.12", "3.13"]
+        include:
+          - python-version: "3.12"
+            support-tier: maintained
+          - python-version: "3.13"
+            support-tier: maintained
+          - python-version: "3.10"
+            support-tier: legacy-floor
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - run: python3 scripts/sync_upstream.py --check
@@ -24,3 +33,58 @@ jobs:
       - run: node --check npm/bin/cli.js
       - working-directory: npm
         run: npm pack --dry-run
+
+  install-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Smoke test clean pip and uvx Git-source installs
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, tempfile
+
+          head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          repo_url = f"git+file://{pathlib.Path.cwd().resolve()}@{head_sha}"
+          with tempfile.TemporaryDirectory() as td:
+              base = pathlib.Path(td)
+              venv_dir = base / "pip-venv"
+              subprocess.run(["python3", "-m", "venv", str(venv_dir)], check=True)
+              pip_bin = venv_dir / "bin" / "pip"
+              cli_bin = venv_dir / "bin" / "claude-config-audit"
+              subprocess.run([str(pip_bin), "install", repo_url], check=True)
+
+              empty_dir = base / "empty"
+              empty_dir.mkdir()
+              pass_dir = base / "pass"
+              pass_dir.mkdir()
+              (pass_dir / "AGENTS.md").write_text("# Rules\nKeep diffs small.\n", encoding="utf-8")
+              fail_dir = base / "fail"
+              fail_dir.mkdir()
+              (fail_dir / ".mcp.json").write_text(
+                  json.dumps({"mcpServers": {"x": {"command": "npx", "args": ["-y", "demo@latest"]}}}),
+                  encoding="utf-8",
+              )
+              err_dir = base / "err"
+              err_dir.mkdir()
+              (err_dir / ".mcp.json").write_text("{broken", encoding="utf-8")
+
+              for runner in (
+                  [str(cli_bin)],
+                  ["uvx", "--from", repo_url, "claude-config-audit"],
+              ):
+                  r0 = subprocess.run([*runner, str(empty_dir), "--json"], capture_output=True, text=True)
+                  assert r0.returncode == 0 and json.loads(r0.stdout)["status"] == "NO_TARGETS", r0.stdout + r0.stderr
+                  r1 = subprocess.run([*runner, str(pass_dir), "--json"], capture_output=True, text=True)
+                  assert r1.returncode == 0 and json.loads(r1.stdout)["status"] == "PASS", r1.stdout + r1.stderr
+                  r2 = subprocess.run([*runner, str(fail_dir), "--json"], capture_output=True, text=True)
+                  assert r2.returncode == 1 and json.loads(r2.stdout)["status"] == "FAIL", r2.stdout + r2.stderr
+                  r3 = subprocess.run([*runner, str(err_dir), "--json"], capture_output=True, text=True)
+                  assert r3.returncode == 2 and json.loads(r3.stdout)["status"] == "ERROR", r3.stdout + r3.stderr
+          print("[PASS] Clean pip and uvx Git-source install smoke checks succeeded")
+          PY
