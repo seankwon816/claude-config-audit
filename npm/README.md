@@ -35,4 +35,4 @@ Full rule notes, source provenance, and primary-doc citations live in [seankwon8
 
 ## License
 
-MIT. Built by the maker of [ForAgent](https://foragent.io).
+MIT.
