@@ -37,10 +37,10 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/seankwon816/claude-config-audit"
-Repository = "https://github.com/seankwon816/claude-config-audit"
-Issues = "https://github.com/seankwon816/claude-config-audit/issues"
-Documentation = "https://github.com/seankwon816/ai-coding-agent-tips"
+Homepage = "https://github.com/sjksystems/claude-config-audit"
+Repository = "https://github.com/sjksystems/claude-config-audit"
+Issues = "https://github.com/sjksystems/claude-config-audit/issues"
+Documentation = "https://github.com/sjksystems/ai-coding-agent-tips"
 
 [project.scripts]
 claude-config-audit = "claude_config_audit.cli:main"

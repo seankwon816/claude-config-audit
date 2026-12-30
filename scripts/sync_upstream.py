@@ -19,7 +19,7 @@ SRC_DIR = ROOT / "src" / "claude_config_audit"
 NPM_PY_DIR = ROOT / "npm" / "py"
 NPM_PKG_PATH = ROOT / "npm" / "package.json"
 
-SOURCE_REPO = "seankwon816/ai-coding-agent-tips"
+SOURCE_REPO = "sjksystems/ai-coding-agent-tips"
 SOURCE_PATH = "scripts/audit_agent_configs.py"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 RULE_CODE_RE = re.compile(r'code="([A-Z0-9_]+)"')

@@ -27,7 +27,7 @@ FENCED_BLOCK_RE = re.compile(r"```[^\n]*\n(.*?)```", re.S)
 ACTION_USES_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.M)
 PINNED_SHA_RE = re.compile(r"^[^@]+@[0-9a-f]{40}$")
 EXPECTED_GIT_UVX_CMD = (
-    "uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit ."
+    "uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit ."
 )
 
 
