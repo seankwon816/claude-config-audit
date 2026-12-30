@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/seankwon816/claude-config-audit.git",
+    "url": "https://github.com/sjksystems/claude-config-audit.git",
     "directory": "npm"
   },
-  "homepage": "https://github.com/seankwon816/claude-config-audit",
+  "homepage": "https://github.com/sjksystems/claude-config-audit",
   "bin": {
     "claude-config-audit": "./bin/cli.js"
   },

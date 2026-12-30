@@ -2,7 +2,7 @@
 """Thin CLI wrapper delegating all audit logic to the vendored upstream engine.
 
 The single source of truth for all rules, statuses, JSON output, and exit codes
-is seankwon816/ai-coding-agent-tips (scripts/audit_agent_configs.py), bundled
+is sjksystems/ai-coding-agent-tips (scripts/audit_agent_configs.py), bundled
 offline at build time as _upstream_audit.py with provenance in UPSTREAM_SOURCE.json.
 """
 from __future__ import annotations

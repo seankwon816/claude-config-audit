@@ -4,7 +4,7 @@ A zero-dependency, read-only static auditor that catches silent misconfiguration
 
 ## Single source of truth
 
-`claude-config-audit` bundles the canonical auditor from [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips) (`scripts/audit_agent_configs.py`, commit `2f7bc54b3d606631be2cf983e351436c47db68f3`, SHA-256 `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67`) verbatim at build time.
+`claude-config-audit` bundles the canonical auditor from [sjksystems/ai-coding-agent-tips](https://github.com/sjksystems/ai-coding-agent-tips) (`scripts/audit_agent_configs.py`, commit `2f7bc54b3d606631be2cf983e351436c47db68f3`, SHA-256 `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67`) verbatim at build time.
 
 It runs locally via Python 3.10+ using only the standard library, makes zero network calls at runtime, and never modifies your files.
 
@@ -29,9 +29,9 @@ For required CI checks, use `--json` and require `status == "PASS"` and `target_
 
 ## Changes since `v0.1.0`
 
-`v0.1.0` shipped 24 static rules with exit codes `0` and `1` only. `0.2.0` syncs the 25-rule single-source engine from `seankwon816/ai-coding-agent-tips@2f7bc54`, adding `CURSOR_HOOK_FAIL_OPEN` (`.cursor/hooks.json`), `.cursor/mcp.json` checks, `NO_TARGETS` status, `ERROR` / exit code `2` on unreadable or malformed configs with secret redaction, static observation clarity, and `@latest` / wrapped `npx` detection.
+`v0.1.0` shipped 24 static rules with exit codes `0` and `1` only. `0.2.0` syncs the 25-rule single-source engine from `sjksystems/ai-coding-agent-tips@2f7bc54`, adding `CURSOR_HOOK_FAIL_OPEN` (`.cursor/hooks.json`), `.cursor/mcp.json` checks, `NO_TARGETS` status, `ERROR` / exit code `2` on unreadable or malformed configs with secret redaction, static observation clarity, and `@latest` / wrapped `npx` detection.
 
-Full rule notes, source provenance, and primary-doc citations live in [seankwon816/claude-config-audit](https://github.com/seankwon816/claude-config-audit) and [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips).
+Full rule notes, source provenance, and primary-doc citations live in [sjksystems/claude-config-audit](https://github.com/sjksystems/claude-config-audit) and [sjksystems/ai-coding-agent-tips](https://github.com/sjksystems/ai-coding-agent-tips).
 
 ## License
 

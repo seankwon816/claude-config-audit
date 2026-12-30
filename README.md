@@ -6,7 +6,7 @@ A zero-dependency, read-only static auditor that catches silent misconfiguration
 
 ## Single source of truth
 
-`claude-config-audit` is the standalone CLI packaging layer for the canonical auditor maintained in [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips) (`scripts/audit_agent_configs.py`).
+`claude-config-audit` is the standalone CLI packaging layer for the canonical auditor maintained in [sjksystems/ai-coding-agent-tips](https://github.com/sjksystems/ai-coding-agent-tips) (`scripts/audit_agent_configs.py`).
 
 - **Pinned upstream commit**: `2f7bc54b3d606631be2cf983e351436c47db68f3`
 - **Vendored SHA-256**: `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67` (`51,081` bytes)
@@ -27,13 +27,13 @@ AI coding agent config files fail quietly:
 Run immediately without installing via `uvx`:
 
 ```bash
-uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit .
+uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit .
 ```
 
 Or install locally with `pip`:
 
 ```bash
-pip install git+https://github.com/seankwon816/claude-config-audit
+pip install git+https://github.com/sjksystems/claude-config-audit
 claude-config-audit .
 claude-config-audit . --json
 ```
@@ -55,7 +55,7 @@ For required CI gates, run with `--json` and require both `status == "PASS"` and
 
 The existing `v0.1.0` git tag remains unchanged and ships the initial **24 static rules** with exit codes `0` and `1` only.
 
-The current `0.2.0` (unreleased) sync aligns `claude-config-audit` with `seankwon816/ai-coding-agent-tips@2f7bc54` (25 rules) and adds:
+The current `0.2.0` (unreleased) sync aligns `claude-config-audit` with `sjksystems/ai-coding-agent-tips@2f7bc54` (25 rules) and adds:
 - **Rule #25 (`CURSOR_HOOK_FAIL_OPEN`)**: flags `.cursor/hooks.json` gating hooks missing `"failClosed": true`, plus `.cursor/mcp.json` checks.
 - **Structured 4-state output (`PASS` / `NO_TARGETS` / `FAIL` / `ERROR`)**: unreadable files, invalid UTF-8, malformed JSON, and non-object JSON now return `ERROR` and exit code `2` (never silent `PASS`), with raw secrets redacted.
 - **Expanded unpinned `npx` detection**: flags `@latest` / mutable tags and shell-wrapped `npx` invocations across `.mcp.json` and `.cursor/mcp.json`.
@@ -75,14 +75,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-      - run: uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit .
+      - run: uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit .
 ```
 
 ### 2. pre-commit (`.pre-commit-config.yaml`)
 
 ```yaml
 repos:
-  - repo: https://github.com/seankwon816/claude-config-audit
+  - repo: https://github.com/sjksystems/claude-config-audit
     rev: v0.1.0 # v0.1.0 has 24 rules; update after the next release tag is published
     hooks:
       - id: claude-config-audit
@@ -98,7 +98,7 @@ repos:
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from git+https://github.com/seankwon816/claude-config-audit claude-config-audit ."
+            "command": "uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit ."
           }
         ]
       }
@@ -115,7 +115,7 @@ repos:
 - **Hooks (3)**: Claude Code `PreToolUse` / `Stop` hooks exiting `1` instead of `2`, missing `onFailure: "block"` on gating hooks, and Cursor `.cursor/hooks.json` entries omitting `"failClosed": true` (`CURSOR_HOOK_FAIL_OPEN`).
 - **Context, cache, and workflow traps (6)**: `CLAUDE.local.md` shadowing `AGENTS.md`, codebase-ownership prompt bloat, misplaced worktree keys, out-of-range `autoCompactWindow` values, invalid `promptCacheTtl` / `subagentPromptCacheTtl`, and lingering `DISABLE_PROMPT_CACHING*` flags.
 
-Full source notes, rule explanations, and primary-doc citations live in [seankwon816/ai-coding-agent-tips](https://github.com/seankwon816/ai-coding-agent-tips).
+Full source notes, rule explanations, and primary-doc citations live in [sjksystems/ai-coding-agent-tips](https://github.com/sjksystems/ai-coding-agent-tips).
 
 ## License
 

@@ -30,7 +30,7 @@ class PackagingTests(unittest.TestCase):
         meta = json.loads(
             (ROOT / "src/claude_config_audit/UPSTREAM_SOURCE.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(meta["source_repo"], "seankwon816/ai-coding-agent-tips")
+        self.assertEqual(meta["source_repo"], "sjksystems/ai-coding-agent-tips")
         self.assertEqual(meta["source_path"], "scripts/audit_agent_configs.py")
         self.assertEqual(meta["source_commit"], EXPECTED_UPSTREAM_COMMIT)
         self.assertEqual(meta["sha256"], EXPECTED_UPSTREAM_SHA256)
