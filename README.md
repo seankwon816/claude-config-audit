@@ -1,8 +1,28 @@
 # claude-config-audit
 
-A zero-dependency, read-only static auditor that catches silent misconfigurations, secret leaks, and broken guardrails in Claude Code, Cursor, Codex, and MCP config files.
+Install the same checker used in [sjksystems/ai-coding-agent-tips](https://github.com/sjksystems/ai-coding-agent-tips) to run repeated local checks on Claude Code, Codex, Cursor, and MCP settings.
 
 ![claude-config-audit terminal preview](assets/terminal-preview.svg)
+
+## Version status and quick start
+
+The current source includes **25 checks** and reports `NO_TARGETS` for an empty folder. The `v0.1.0` tag includes **24 checks** and can report `PASS` when no files were checked.
+
+Run the current source without installing via `uvx`:
+
+```bash
+uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit .
+```
+
+Or install locally from the current source with `pip`:
+
+```bash
+pip install git+https://github.com/sjksystems/claude-config-audit
+claude-config-audit .
+claude-config-audit . --json
+```
+
+(PyPI `uvx claude-config-audit .` and npm `npx claude-config-audit .` packages are not published yet; publishing is gated behind manual `workflow_dispatch` runs and separate release environments in `.github/workflows/`.)
 
 ## Single source of truth
 
@@ -21,24 +41,6 @@ AI coding agent config files fail quietly:
 - `.claude/settings.local.json` can store plaintext keys while `.claude/` is missing from `.gitignore` or `.dockerignore`.
 - `CLAUDE.local.md` can silently shadow a shared `AGENTS.md`, and `sandbox.filesystem.denyRead` rules can be bypassed by built-in `Read` unless mirrored into `permissions.deny`.
 - `enableAllProjectMcpServers: true`, wildcard `permissions.allow`, and unpinned or mutable-tag (`@latest`) / shell-wrapped `npx` entries in `.mcp.json` or `.cursor/mcp.json` remove approval boundaries without warning.
-
-## Quick start
-
-Run immediately without installing via `uvx`:
-
-```bash
-uvx --from git+https://github.com/sjksystems/claude-config-audit claude-config-audit .
-```
-
-Or install locally with `pip`:
-
-```bash
-pip install git+https://github.com/sjksystems/claude-config-audit
-claude-config-audit .
-claude-config-audit . --json
-```
-
-(PyPI `uvx claude-config-audit .` and npm `npx claude-config-audit .` publishing is gated behind manual `workflow_dispatch` runs and separate release environments in `.github/workflows/`.)
 
 ## Statuses and exit codes
 
